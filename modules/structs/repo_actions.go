@@ -82,4 +82,13 @@ type ActionRunner struct {
 	Description string `json:"description"`
 	// Indicates if runner is ephemeral runner
 	Ephemeral bool `json:"ephemeral"`
+	// Indicates if runner is disabled and does not pick up new jobs
+	Disabled bool `json:"disabled"`
+}
+
+// EditActionRunnerOption represents the editable fields for a runner.
+// swagger:model
+type EditActionRunnerOption struct {
+	// required: true
+	Disabled *bool `json:"disabled"`
 }

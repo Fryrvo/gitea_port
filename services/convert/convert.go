@@ -599,6 +599,7 @@ func ToActionRunner(runner *actions_model.ActionRunner) (api.ActionRunner, error
 		Status:      status.String(),
 		Labels:      runner.AgentLabels,
 		Ephemeral:   runner.Ephemeral,
+		Disabled:    runner.IsDisabled,
 	}
 
 	return actionRunner, nil

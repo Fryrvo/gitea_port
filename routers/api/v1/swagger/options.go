@@ -255,6 +255,9 @@ type swaggerParameterBodies struct {
 	RegisterRunnerOptions api.RegisterRunnerOptions
 
 	// in:body
+	EditActionRunnerOption api.EditActionRunnerOption
+
+	// in:body
 	CreateOrUpdateProjectOptions api.CreateOrUpdateProjectOptions
 
 	// in:body

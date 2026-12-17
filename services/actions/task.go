@@ -28,11 +28,17 @@ import (
 
 var ErrEphemeralRunnerHasAssignedTask = errors.New("ephemeral runner already has an assigned task")
 
+var ErrRunnerDisabled = errors.New("runner is disabled")
+
 func PickTask(ctx context.Context, runner *actions_model.ActionRunner, requestKey, handle *string) (*runnerv1.Task, error) {
 	var (
 		task *runnerv1.Task
 		job  *actions_model.ActionRunJob
 	)
+
+	if runner.IsDisabled {
+		return nil, ErrRunnerDisabled
+	}
 
 	if runner.Ephemeral {
 		hasRunnerAssignedTask, err := actions_model.HasTaskForRunner(ctx, runner.ID)
@@ -104,6 +110,7 @@ func PickTask(ctx context.Context, runner *actions_model.ActionRunner, requestKe
 
 func IsNoTaskAvailable(err error) bool {
 	return errors.Is(err, ErrEphemeralRunnerHasAssignedTask) ||
+		errors.Is(err, ErrRunnerDisabled) ||
 		errors.Is(err, actions_model.ErrNoMatchingJobFound) ||
 		errors.Is(err, actions_model.ErrNoJobUpdated)
 }

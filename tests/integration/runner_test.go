@@ -40,6 +40,16 @@ func TestRunnerModification(t *testing.T) {
 	adminSess := loginUser(t, admin.Name)
 	sess := loginUser(t, user.Name)
 
+	doDisable := func(t *testing.T, sess *TestSession, baseURL string, id int64, expectedStatus int) {
+		req := NewRequest(t, "POST", fmt.Sprintf("%s/%d/update-runner?disabled=true", baseURL, id))
+		sess.MakeRequest(t, req, expectedStatus)
+	}
+
+	doEnable := func(t *testing.T, sess *TestSession, baseURL string, id int64, expectedStatus int) {
+		req := NewRequest(t, "POST", fmt.Sprintf("%s/%d/update-runner?disabled=false", baseURL, id))
+		sess.MakeRequest(t, req, expectedStatus)
+	}
+
 	test := func(t *testing.T, fail bool, baseURL string, id int64) {
 		defer tests.PrintCurrentTest(t, 1)()
 		t.Helper()
@@ -68,6 +78,17 @@ func TestRunnerModification(t *testing.T) {
 			updatedRunner := unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunner{ID: id})
 			assert.Equal(t, originalRunner.TokenHash, updatedRunner.TokenHash, "token was changed unexpectedly")
 			assert.Equal(t, originalRunner.TokenSalt, updatedRunner.TokenSalt, "token was changed unexpectedly")
+		}
+
+		if fail {
+			doDisable(t, sess, baseURL, id, http.StatusNotFound)
+			doEnable(t, sess, baseURL, id, http.StatusNotFound)
+			assert.False(t, unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunner{ID: id}).IsDisabled)
+		} else {
+			doDisable(t, sess, baseURL, id, http.StatusOK)
+			assert.True(t, unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunner{ID: id}).IsDisabled)
+			doEnable(t, sess, baseURL, id, http.StatusOK)
+			assert.False(t, unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunner{ID: id}).IsDisabled)
 		}
 
 		req = NewRequest(t, "POST", baseURL+fmt.Sprintf("/%d/delete", id))

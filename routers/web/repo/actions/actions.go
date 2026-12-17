@@ -99,7 +99,9 @@ func List(ctx *context.Context) {
 		}
 		allRunnerLabels := make(container.Set[string])
 		for _, r := range runners {
-			allRunnerLabels.AddMultiple(r.AgentLabels...)
+			if !r.IsDisabled {
+				allRunnerLabels.AddMultiple(r.AgentLabels...)
+			}
 		}
 
 		canRun := ctx.Repo.CanWrite(unit.TypeActions)

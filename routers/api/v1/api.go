@@ -576,6 +576,7 @@ func Routes() *web.Route {
 				m.Get("/registration-token", reqToken(), reqChecker, act.GetRegistrationToken)
 				m.Get("/{runner_id}", reqToken(), reqChecker, act.GetRunner)
 				m.Delete("/{runner_id}", reqToken(), reqChecker, act.DeleteRunner)
+				m.Patch("/{runner_id}", reqToken(), reqChecker, bind(api.EditActionRunnerOption{}), act.UpdateRunner)
 				m.Get("/jobs", reqToken(), reqChecker, act.SearchActionRunJobs)
 			})
 		})
@@ -1486,6 +1487,7 @@ func Routes() *web.Route {
 				m.Get("/registration-token", admin.GetRunnerRegistrationToken) //nolint:staticcheck
 				m.Get("/{runner_id}", admin.GetRunner)
 				m.Delete("/{runner_id}", admin.DeleteRunner)
+				m.Patch("/{runner_id}", bind(api.EditActionRunnerOption{}), admin.UpdateRunner)
 				m.Get("/jobs", admin.GetActionRunJobs)
 			})
 			m.Group("/runners", func() {

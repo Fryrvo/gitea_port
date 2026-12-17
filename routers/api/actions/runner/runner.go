@@ -181,10 +181,16 @@ func (s *Service) FetchTask(
 	var task *runnerv1.Task
 	var additionalTasks []*runnerv1.Task
 	if req.Msg.TasksVersion != latestVersion {
+		// Re-load runner from DB so task assignment uses current IsDisabled state
+		// (avoids race where disable commits while this request still has stale runner).
+		freshRunner, err := actions_model.GetRunnerByUUID(ctx, runner.UUID)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("get runner: %w", err))
+		}
 		// if the task version in request is not equal to the version in db,
 		// it means there may still be some tasks not be assigned.
 		// try to pick a task for the runner that send the request.
-		if t, err := actions_service.PickTask(ctx, runner, requestKey, nil); err != nil {
+		if t, err := actions_service.PickTask(ctx, freshRunner, requestKey, nil); err != nil {
 			if !actions_service.IsNoTaskAvailable(err) {
 				log.Error("pick task failed: %v", err)
 				return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("pick task: %w", err))
@@ -195,7 +201,7 @@ func (s *Service) FetchTask(
 			taskCapacity := req.Msg.GetTaskCapacity()
 			taskCapacity-- // remove 1 for the task already fetched as `task`
 			for taskCapacity > 0 {
-				t, err := actions_service.PickTask(ctx, runner, requestKey, nil)
+				t, err := actions_service.PickTask(ctx, freshRunner, requestKey, nil)
 				if err != nil {
 					if !actions_service.IsNoTaskAvailable(err) {
 						// Don't return an error to the client/runner -- we've already assigned one-or-more tasks to the runner
@@ -254,7 +260,13 @@ func (*Service) FetchSingleTask(
 			handle = req.Msg.Handle
 		}
 
-		if t, err := actions_service.PickTask(ctx, runner, requestKey, handle); err != nil {
+		// Re-load runner from DB so task assignment uses current IsDisabled state
+		// (avoids race where disable commits while this request still has stale runner).
+		freshRunner, err := actions_model.GetRunnerByUUID(ctx, runner.UUID)
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("get runner: %w", err))
+		}
+		if t, err := actions_service.PickTask(ctx, freshRunner, requestKey, handle); err != nil {
 			if !actions_service.IsNoTaskAvailable(err) {
 				log.Error("pick task failed: %v", err)
 				return nil, connect.NewError(connect.CodeInternal, fmt.Errorf("pick task: %w", err))

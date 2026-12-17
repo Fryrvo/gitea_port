@@ -105,6 +105,7 @@ func ListRunners(ctx *context.APIContext, ownerID, repoID int64) {
 		ListOptions: listOptions,
 		WithVisible: ctx.FormBool("visible"),
 		IsPrivate:   isPrivate,
+		IsDisabled:  ctx.FormOptionalBool("disabled"),
 	})
 	if err != nil {
 		ctx.Error(http.StatusInternalServerError, "FindCountRunners", map[string]string{})
@@ -215,4 +216,42 @@ func DeleteRunner(ctx *context.APIContext, ownerID, repoID, runnerID int64) {
 		return
 	}
 	ctx.Status(http.StatusNoContent)
+}
+
+func getRunnerByID(ctx *context.APIContext, ownerID, repoID, runnerID int64) (*actions_model.ActionRunner, bool) {
+	runner, err := actions_model.GetVisibleRunnerByID(ctx, runnerID, ownerID, repoID)
+	if err != nil {
+		if errors.Is(err, util.ErrNotExist) {
+			ctx.Error(http.StatusNotFound, "GetRunnerNotFound", err)
+		} else {
+			ctx.Error(http.StatusInternalServerError, "GetRunnerFailed", err)
+		}
+		return nil, false
+	}
+
+	if !runner.Editable(ownerID, repoID) {
+		ctx.Error(http.StatusNotFound, "EditRunner", "No permission to access this runner")
+		return nil, false
+	}
+	return runner, true
+}
+
+func UpdateRunner(ctx *context.APIContext, ownerID, repoID, runnerID int64) {
+	runner, ok := getRunnerByID(ctx, ownerID, repoID, runnerID)
+	if !ok {
+		return
+	}
+
+	form := web.GetForm(ctx).(*structs.EditActionRunnerOption)
+	if form.Disabled == nil {
+		ctx.Error(http.StatusUnprocessableEntity, "UpdateRunner", "[Disabled]: Required")
+		return
+	}
+
+	if err := actions_model.SetRunnerDisabled(ctx, runner, *form.Disabled); err != nil {
+		ctx.InternalServerError(err)
+		return
+	}
+
+	GetRunner(ctx, ownerID, repoID, runnerID)
 }
