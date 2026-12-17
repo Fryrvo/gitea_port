@@ -1063,6 +1063,7 @@
 	"actions.runners.delete_runner.notice": "If a task is running on this runner, it will be terminated and marked as failed. It may break building workflow.",
 	"actions.runners.delete_runner.success": "Runner deleted successfully",
 	"actions.runners.delete_runner.failed": "Failed to delete runner",
+	"actions.runners.delete_runner": "Delete this runner",
 	"actions.runners.availability": "Availability",
 	"actions.runners.disabled": "Disabled",
 	"actions.runners.enable_runner": "Enable this runner",

@@ -119,11 +119,6 @@ async function formFetchAction(e) {
   const formEl = e.target;
   if (formEl.classList.contains('is-loading')) return;
 
-  formEl.classList.add('is-loading');
-  if (formEl.clientHeight < 50) {
-    formEl.classList.add('loading-icon-2px');
-  }
-
   const formMethod = formEl.getAttribute('method') || 'get';
   const formActionUrl = formEl.getAttribute('action');
   const formData = new FormData(formEl);
@@ -149,7 +144,21 @@ async function formFetchAction(e) {
     reqOpt.body = formData;
   }
 
-  await fetchActionDoRequest(formEl, reqUrl, reqOpt);
+  const doRequest = async () => {
+    formEl.classList.add('is-loading');
+    if (formEl.clientHeight < 50) {
+      formEl.classList.add('loading-icon-2px');
+    }
+    await fetchActionDoRequest(formEl, reqUrl, reqOpt);
+  };
+
+  const modalID = formSubmitter?.getAttribute('data-modal-id');
+  if (!modalID) {
+    await doRequest();
+    return;
+  }
+
+  showModal(modalID, doRequest);
 }
 
 export function initGlobalCommon() {

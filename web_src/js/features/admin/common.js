@@ -13,11 +13,48 @@ function onSecurityProtocolChange() {
   }
 }
 
+function initAdminRunnerBulk(toolbar) {
+  const actionButtons = toolbar.querySelectorAll('.runner-bulk-action');
+  const formRunnerIds = toolbar.querySelector('form input[name="ids"]');
+  const rowCheckboxes = document.querySelectorAll('.runner-bulk-select');
+  const selectAll = document.querySelector('.runner-bulk-select-all');
+  if (!selectAll) return;
+
+  const refresh = () => {
+    const checked = Array.from(rowCheckboxes).filter((c) => c.checked);
+    toggleElem(toolbar, checked.length > 0);
+    for (const btn of actionButtons) {
+      btn.querySelector('.runner-bulk-count').textContent = `(${checked.length})`;
+    }
+    selectAll.checked = checked.length > 0 && checked.length === rowCheckboxes.length;
+    selectAll.indeterminate = checked.length > 0 && checked.length < rowCheckboxes.length;
+  };
+
+  selectAll.addEventListener('change', () => {
+    for (const cb of rowCheckboxes) cb.checked = selectAll.checked;
+    refresh();
+  });
+  for (const cb of rowCheckboxes) cb.addEventListener('change', refresh);
+  refresh();
+
+  const collectSelectedIds = () => {
+    const ids = [];
+    for (const cb of rowCheckboxes) {
+      if (cb.checked) ids.push(cb.getAttribute('data-runner-id'));
+    }
+    return ids.join(',');
+  };
+  formRunnerIds.value = collectSelectedIds();
+}
+
 export function initAdminCommon() {
   if (!document.querySelector('.page-content.admin')) return;
 
   // check whether appUrl(ROOT_URL) is correct, if not, show an error message
   checkAppUrl();
+
+  const runnerBulkToolbar = document.querySelector('.runner-bulk-toolbar');
+  if (runnerBulkToolbar) initAdminRunnerBulk(runnerBulkToolbar);
 
   // New user
   if ($('.admin.new.user').length > 0 || $('.admin.edit.user').length > 0) {

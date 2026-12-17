@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"forgejo.org/modules/base"
 	"forgejo.org/modules/httplib"
 	"forgejo.org/modules/json"
 	"forgejo.org/modules/log"
@@ -190,6 +191,11 @@ func (b *Base) FormStrings(key string) []string {
 		return v
 	}
 	return nil
+}
+
+func (b *Base) FormStringInt64s(key string) []int64 {
+	vals, _ := base.StringsToInt64s(strings.Split(b.FormString(key), ","))
+	return vals
 }
 
 // FormTrim returns the first value for the provided key in the form as a space trimmed string
