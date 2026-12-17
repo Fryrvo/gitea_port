@@ -41,7 +41,7 @@ var logRepos = []string{
 	"ziglang/zig",
 }
 
-func logZigForgejo(repo *repo_model.Repository, notificationCookie string, fmt string, args ...any) {
+func logZigForgejo(repo *repo_model.Repository, notificationCookie, fmt string, args ...any) {
 	logger := log.GetLogger(log.DEFAULT)
 	lowerFullName := strings.ToLower(repo.FullName())
 	if slices.Contains(logRepos, lowerFullName) {

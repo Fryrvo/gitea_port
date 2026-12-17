@@ -9,6 +9,7 @@ import (
 
 	"forgejo.org/models/db"
 	"forgejo.org/modules/setting"
+
 	"github.com/VictoriaMetrics/metrics"
 )
 

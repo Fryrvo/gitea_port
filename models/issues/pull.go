@@ -14,7 +14,6 @@ import (
 	"strconv"
 	"strings"
 
-	"code.forgejo.org/xorm/xorm"
 	"forgejo.org/models/db"
 	git_model "forgejo.org/models/git"
 	org_model "forgejo.org/models/organization"
@@ -27,6 +26,7 @@ import (
 	"forgejo.org/modules/timeutil"
 	"forgejo.org/modules/util"
 
+	"code.forgejo.org/xorm/xorm"
 	"xorm.io/builder"
 )
 

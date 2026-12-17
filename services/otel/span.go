@@ -60,7 +60,7 @@ func (span Span) AddAttributeBool(k string, v bool) {
 	span.addAttribute(a)
 }
 
-func (span Span) AddAttributeString(k string, v string) {
+func (span Span) AddAttributeString(k, v string) {
 	a := attribute.String(k, v)
 	span.addAttribute(a)
 }

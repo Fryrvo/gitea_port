@@ -8,19 +8,19 @@ import (
 	"html/template"
 	"io"
 	"regexp"
-	"shirakumo.org/markless"
-	"shirakumo.org/markless/components"
-	"shirakumo.org/markless/html"
-	"shirakumo.org/markless/parser"
 	"strings"
-	
+
 	"forgejo.org/modules/highlight"
 	"forgejo.org/modules/log"
 	"forgejo.org/modules/markup"
 	"forgejo.org/modules/setting"
-	
+
 	"github.com/alecthomas/chroma/v2"
 	"github.com/alecthomas/chroma/v2/lexers"
+	"shirakumo.org/markless"
+	"shirakumo.org/markless/components"
+	"shirakumo.org/markless/html"
+	"shirakumo.org/markless/parser"
 )
 
 func init() {
@@ -68,7 +68,7 @@ func convertComponent(in components.Component) html.Node {
 		if lexer != nil {
 			lang = strings.ToLower(lexer.Config().Name)
 			lexer = chroma.Coalesce(lexer)
-			el := html.NewElement("code").AddClass("chroma").AddClass("language-"+lang)
+			el := html.NewElement("code").AddClass("chroma").AddClass("language-" + lang)
 			el.AppendChild(html.RawHTML(string(highlight.CodeFromLexer(lexer, c.Content))))
 			return html.NewElement("pre").AppendChild(el)
 		}
@@ -89,7 +89,7 @@ func (Renderer) Render(ctx *markup.RenderContext, input io.Reader, output io.Wri
 			}
 		}
 	}()
-	
+
 	tmpBlock := bufio.NewWriter(output)
 	maxSize := setting.UI.Markless.MaxFileSize
 	safeMode := setting.UI.Markless.SafeMode

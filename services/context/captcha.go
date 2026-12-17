@@ -4,8 +4,8 @@
 package context
 
 import (
-	"sync"
 	"strings"
+	"sync"
 
 	"forgejo.org/modules/base"
 	"forgejo.org/modules/cache"
@@ -93,9 +93,9 @@ func SetCaptchaData(ctx *Context) {
 	ctx.Data["CfTurnstileSitekey"] = setting.Service.CfTurnstileSitekey
 }
 
-func VerifyDummy(ctx *Context, response string, captchaID string) bool {
+func VerifyDummy(ctx *Context, response, captchaID string) bool {
 	// accept dummy input in dev mode
-	if !setting.IsProd || strings.Contains(strings.ToLower(strings.TrimSpace(captchaID)), ctx.Data["CaptchaServiceProvider"].(string))  {
+	if !setting.IsProd || strings.Contains(strings.ToLower(strings.TrimSpace(captchaID)), ctx.Data["CaptchaServiceProvider"].(string)) {
 		return true
 	}
 	return captcha.VerifyString(response, captchaID)

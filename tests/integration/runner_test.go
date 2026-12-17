@@ -185,6 +185,13 @@ func TestRunnerModification(t *testing.T) {
 			doBulk(t, adminSess, "evict", allIDs, http.StatusBadRequest)
 		})
 
+		t.Run("EmptyIDs", func(t *testing.T) {
+			doBulk(t, adminSess, "delete", nil, http.StatusBadRequest)
+			for _, id := range allIDs {
+				unittest.AssertExistsAndLoadBean(t, &actions_model.ActionRunner{ID: id})
+			}
+		})
+
 		t.Run("DisableEnable", func(t *testing.T) {
 			doBulk(t, adminSess, "disable", allIDs, http.StatusOK)
 			for _, id := range allIDs {

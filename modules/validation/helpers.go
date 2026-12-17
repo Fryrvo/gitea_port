@@ -15,8 +15,10 @@ import (
 
 var externalTrackerRegex = regexp.MustCompile(`({?)(?:user|repo|index)+?(}?)`)
 
-var validBadgeSlugPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
-var invalidBadgeSlugPattern = regexp.MustCompile(`[-._]{2,}|[-._]$`)
+var (
+	validBadgeSlugPattern   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+	invalidBadgeSlugPattern = regexp.MustCompile(`[-._]{2,}|[-._]$`)
+)
 
 func isLoopbackIP(ip string) bool {
 	return net.ParseIP(ip).IsLoopback()

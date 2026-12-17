@@ -11,8 +11,8 @@ import (
 
 	"forgejo.org/modules/log"
 	"forgejo.org/modules/util"
-	lru "github.com/hashicorp/golang-lru/v2"
 
+	lru "github.com/hashicorp/golang-lru/v2"
 	"golang.org/x/crypto/argon2"
 	"golang.org/x/crypto/blake2b"
 )
